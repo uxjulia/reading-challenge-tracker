@@ -12,6 +12,7 @@ A self-hosted reading tracker with a Node.js/Express API, SQLite storage, and a 
 - Public shareable profile pages (`/u/:username`)
 - Reading goal + pace tracking
 - Cover lookup from Google Books and Open Library
+- Genre suggestions and editable edition page counts from metadata.dev
 - Book stats (all-time totals, top authors, top genres)
 - Drag-and-drop reordering of the Want to Read list
 - SQLite persistence (`data/books.db`)

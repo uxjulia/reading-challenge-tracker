@@ -69,9 +69,9 @@ In production, Express serves the built client from `client/dist/` and handles a
 
 **Public vs. private**: `GET /api/u/:username/year/:year` serves public data (no auth required, `is_private` books filtered out). `GET /api/year/:year` serves the authenticated user's own data including private books.
 
-### Cover & Genre Fetching (`GET /api/cover`)
+### Cover and Book Details Lookup
 
-No auth required. Queries both Google Books and Open Library in parallel and returns:
+`GET /api/cover` requires no auth. It queries Google Books and Open Library in parallel and returns:
 ```json
 {
   "google_covers": [{ "url": "...", "page_count": 123 }],
@@ -79,10 +79,9 @@ No auth required. Queries both Google Books and Open Library in parallel and ret
   "genres": ["Fantasy", "Fiction"]
 }
 ```
-- **Covers** come from both sources; Google Books results are listed first in the UI.
-- **Genres** come from Open Library subjects only (not Google Books), cleaned and capped at 5.
-- In `BookModal`, genre suggestions are auto-fetched on author field blur (if title+author are filled and no covers are loaded yet) and also on manual "Fetch Cover" click. This applies to all reading statuses — there is no status gate on genre fetching or display.
-- Caveat: if the cover fetch returns no covers, there is an early return in `handleFetchCover` that skips setting suggested genres even if the API returned them.
+- `CoverPicker` uses the cover URLs. Fetching or selecting a cover only updates the image.
+- `GET /api/book-metadata` requires a session and accepts an ISBN or a title and author. It returns metadata.dev editions and genre suggestions, with Open Library subjects as a fallback for genres.
+- In `BookMetadataFields`, use **Find Book Details** to get suggestions. Applying an edition's count is explicit and the page count stays editable. The ISBN is used for lookup and the app saves the chosen genres and page count on the existing book record.
 
 ### Client (`client/src/`)
 

@@ -170,31 +170,16 @@ async function tryGoogleBooks(title, author) {
 }
 
 async function tryOpenLibrary(title, author) {
-  const params = new URLSearchParams({
-    title,
-    author,
-    limit: "3",
-    fields: "title,author_name,cover_i,number_of_pages_median,subject",
-  });
-
   const results = [];
-  let rawSubjects = [];
+  let docs;
 
   try {
-    const response = await fetch(`${OPENLIBRARY_SEARCH}?${params.toString()}`, {
-      headers: OL_HEADERS,
-    });
-    if (!response.ok) {
-      return { covers: [], genres: [] };
-    }
-    const data = await response.json();
-
-    for (const doc of data.docs || []) {
-      // Collect subjects from the first doc that has them
-      if (rawSubjects.length === 0 && Array.isArray(doc.subject)) {
-        rawSubjects = doc.subject;
-      }
-
+    docs = await searchOpenLibrary(
+      title,
+      author,
+      "title,author_name,cover_i,number_of_pages_median,subject"
+    );
+    for (const doc of docs) {
       if (!doc.cover_i) {
         continue;
       }
@@ -220,9 +205,30 @@ async function tryOpenLibrary(title, author) {
     return { covers: [], genres: [] };
   }
 
-  return { covers: results, genres: cleanSubjects(rawSubjects) };
+  return { covers: results, genres: openLibraryGenres(docs) };
+}
+
+async function searchOpenLibrary(title, author, fields) {
+  const params = new URLSearchParams({ title, author, limit: "3", fields });
+  const response = await fetch(`${OPENLIBRARY_SEARCH}?${params}`, {
+    headers: OL_HEADERS,
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) return [];
+
+  const data = await response.json();
+  return Array.isArray(data.docs) ? data.docs : [];
+}
+
+function openLibraryGenres(docs) {
+  const match = docs.find(
+    (doc) => Array.isArray(doc.subject) && doc.subject.length
+  );
+  return cleanSubjects(match?.subject);
 }
 
 module.exports = {
   fetchCoverUrl,
+  searchOpenLibrary,
+  openLibraryGenres,
 };

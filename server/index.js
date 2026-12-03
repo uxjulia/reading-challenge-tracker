@@ -7,6 +7,7 @@ const cors = require("cors");
 const path = require("path");
 const db = require("./db");
 const { fetchCoverUrl } = require("./scraper");
+const { fetchBookMetadata, normalizeIsbn } = require("./bookMetadata");
 const {
   titleCase,
   normalizeBookState,
@@ -331,6 +332,32 @@ app.get("/api/cover", async (req, res) => {
 
   const data = await fetchCoverUrl(title, author);
   return res.json(data);
+});
+
+app.get("/api/book-metadata", requireAuth, async (req, res) => {
+  const isbnInput = String(req.query.isbn || "").trim();
+  const title = String(req.query.title || "").trim();
+  const author = String(req.query.author || "").trim();
+  const isbn = isbnInput ? normalizeIsbn(isbnInput) : null;
+  if (isbnInput && !isbn) {
+    return res.status(400).json({ detail: "Enter a valid ISBN-10 or ISBN-13." });
+  }
+  if (
+    !isbn &&
+    (!title || !author || title.length > 500 || author.length > 500)
+  ) {
+    return res
+      .status(400)
+      .json({ detail: "Enter a title and author up to 500 characters each." });
+  }
+
+  try {
+    return res.json(await fetchBookMetadata({ isbn, title, author }));
+  } catch {
+    return res.status(503).json({
+      detail: "Book details are unavailable. Try again or enter them manually.",
+    });
+  }
 });
 
 app.get("/api/books/:bookId", requireAuth, (req, res) => {

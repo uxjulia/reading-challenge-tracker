@@ -20,7 +20,7 @@ export const GenreAutocomplete = ({ genres, selected, suggested, onChange }) => 
 
   return (
     <div className="form-group genre-autocomplete">
-      <label>Genre</label>
+      <label htmlFor="f-genre">Genre</label>
       <div className="genre-tag-input">
         {selected.map((g) => (
           <span key={g} className="genre-tag">
@@ -94,7 +94,7 @@ export const GenreAutocomplete = ({ genres, selected, suggested, onChange }) => 
                 key={g}
                 type="button"
                 className="genre-suggestion-pill"
-                onMouseDown={() => addTag(g)}
+                onClick={() => addTag(g)}
               >
                 {g}
               </button>

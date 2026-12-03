@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { X, Lock, Headphones } from "lucide-react";
 import { StarInput } from "../UI/StarInput";
 import { ReadingStatusToggle } from "../UI/ReadingStatusToggle";
-import { GenreAutocomplete } from "../UI/GenreAutocomplete";
+import { BookMetadataFields } from "./BookMetadataFields";
 import { CoverPicker } from "./CoverPicker";
 
 const getToday = () => new Date().toISOString().split("T")[0];
@@ -29,7 +29,6 @@ export function BookModal({ open, onClose, initialYear, genres, book, onSave, on
   const [statusClass, setStatusClass] = useState("");
   const [loadingCover, setLoadingCover] = useState(false);
   const [manualUrlOpen, setManualUrlOpen] = useState(false);
-  const [suggestedGenres, setSuggestedGenres] = useState([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const titleRef = useRef(null);
@@ -62,9 +61,9 @@ export function BookModal({ open, onClose, initialYear, genres, book, onSave, on
       date_started: book.date_started || today,
       page_count: book.page_count || "",
     });
-    if (book.cover_url) {
-      setCoverOptions([{ url: book.cover_url, source: null, page_count: book.page_count || null }]);
-    }
+    setCoverOptions(
+      book.cover_url ? [{ url: book.cover_url, source: null }] : []
+    );
   }, [book, initialYear, open]);
 
   useEffect(() => {
@@ -80,7 +79,6 @@ export function BookModal({ open, onClose, initialYear, genres, book, onSave, on
       const defaultFinishDate =
         Number(initialYear) === currentYear ? today : `${initialYear}-12-31`;
       setCoverOptions([]);
-      setSuggestedGenres([]);
       setForm({
         year: initialYear,
         title: "",
@@ -130,12 +128,7 @@ export function BookModal({ open, onClose, initialYear, genres, book, onSave, on
       }
 
       setCoverOptions(allCovers);
-      setForm((prev) => ({
-        ...prev,
-        cover_url: allCovers[0].url,
-        page_count: prev.page_count || allCovers[0].page_count || "",
-      }));
-      if (data.genres?.length) setSuggestedGenres(data.genres);
+      setField("cover_url", allCovers[0].url);
 
       const sources = [];
       if (googleCovers.length) sources.push("Google Books");
@@ -246,15 +239,12 @@ export function BookModal({ open, onClose, initialYear, genres, book, onSave, on
             <CoverPicker
               coverOptions={coverOptions}
               coverUrl={form.cover_url}
-              pageCount={form.page_count}
               statusMessage={statusMessage}
               statusClass={statusClass}
               loadingCover={loadingCover}
               manualUrlOpen={manualUrlOpen}
               onFetch={handleFetchCover}
-              onSelectCover={(url, pageCount) =>
-                setForm((prev) => ({ ...prev, cover_url: url, page_count: pageCount || prev.page_count }))
-              }
+              onSelectCover={(url) => setField("cover_url", url)}
               onToggleManual={() => setManualUrlOpen((v) => !v)}
               onManualUrlChange={(url) => setField("cover_url", url)}
             />
@@ -317,25 +307,16 @@ export function BookModal({ open, onClose, initialYear, genres, book, onSave, on
               </div>
             )}
 
-            <GenreAutocomplete
+            <BookMetadataFields
+              key={book?.id ?? "new"}
+              title={form.title}
+              author={form.author}
               genres={genres}
-              selected={form.genre}
-              suggested={suggestedGenres}
-              onChange={(genre) => setField("genre", genre)}
+              selectedGenres={form.genre}
+              onGenresChange={(genre) => setField("genre", genre)}
+              pageCount={form.page_count}
+              onPageCountChange={(pageCount) => setField("page_count", pageCount)}
             />
-
-            <div className="form-group">
-              <label htmlFor="f-page-count">Page Count</label>
-              <input
-                type="number"
-                inputMode="numeric"
-                id="f-page-count"
-                min="1"
-                max="99999"
-                value={form.page_count}
-                onChange={(e) => setField("page_count", e.target.value)}
-              />
-            </div>
 
             {readingStatus === "finished" && (
               <div className="form-group" id="notes-group">

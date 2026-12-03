@@ -1,7 +1,6 @@
 export const CoverPicker = ({
   coverOptions,
   coverUrl,
-  pageCount,
   statusMessage,
   statusClass,
   loadingCover,
@@ -33,7 +32,7 @@ export const CoverPicker = ({
               type="button"
               key={cover.url}
               className={`cover-option ${coverUrl === cover.url ? "selected" : ""}`}
-              onClick={() => onSelectCover(cover.url, cover.page_count)}
+              onClick={() => onSelectCover(cover.url)}
             >
               <div className="cover-option-img">
                 <img src={cover.url} alt="Cover option" />
